@@ -1,0 +1,68 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage[left=0.5in,top=0.5in,right=0.5in,bottom=0.5in]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=black,
+    urlcolor=black,
+}
+
+\titleformat{\section}{\Large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing{\section}{0pt}{10pt}{6pt}
+
+\pagestyle{empty}
+
+\newcommand{\resumeEntry}[2]{\noindent\textbf{#1} \hfill \textbf{#2}}
+\newenvironment{resumeBullets}{\begin{itemize}[leftmargin=15pt, topsep=2pt, itemsep=0pt]}{\end{itemize}}
+\newcommand{\resumeEntryGap}{\vspace{6pt}}
+\newcommand{\resumeSkill}[2]{\textbf{#1:} #2}
+
+\begin{document}
+
+\begin{center}
+    {\Huge \textbf{{{NAME}}}} \\
+    \vspace{6pt}
+    {{HEADLINE}} \\
+    \vspace{2pt}
+    {{LINKS}} \\
+    \vspace{2pt}
+    {{CONTACT}}
+\end{center}
+
+%% BEGIN SUMMARY
+\section*{Professional Summary}
+\vspace{2pt}
+
+\noindent
+{{SUMMARY}}
+%% END SUMMARY
+
+%% BEGIN EXPERIENCE
+\section*{Experience}
+\vspace{2pt}
+
+{{EXPERIENCE}}
+%% END EXPERIENCE
+
+%% BEGIN SKILLS
+\section*{Technical Skills}
+\vspace{2pt}
+
+\noindent
+{{SKILLS}}
+%% END SKILLS
+
+%% BEGIN EDUCATION
+\section*{Education}
+\vspace{2pt}
+
+{{EDUCATION}}
+%% END EDUCATION
+
+\end{document}

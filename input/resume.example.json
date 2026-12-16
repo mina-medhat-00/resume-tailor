@@ -1,0 +1,85 @@
+{
+  "name": "Jane Doe",
+  "headline": "Full Stack Engineer",
+  "contact": {
+    "phone": "+1 555 010 0000",
+    "email": "jane.doe@example.com",
+    "links": [
+      { "label": "linkedin.com/in/janedoe", "url": "https://linkedin.com/in/janedoe" },
+      { "label": "github.com/janedoe", "url": "https://github.com/janedoe" },
+      { "label": "janedoe.dev", "url": "https://janedoe.dev/" }
+    ]
+  },
+  "address": "Austin, TX, United States",
+  "summary": "Full Stack Engineer building web and mobile apps with TypeScript, React, Node.js and PostgreSQL, deployed on AWS with CI/CD. List everything here; each run rewrites the summary for the job.",
+  "experience": [
+    {
+      "title": "Full Stack Engineer",
+      "company": "Acme Software",
+      "workMode": "Remote",
+      "location": "NY, United States",
+      "startDate": "Jan 2024",
+      "endDate": "Present",
+      "bullets": [
+        "List every project and piece of work for this role; each run picks the ones that fit the job.",
+        "Built a React Native field service app with TypeScript, used daily by 200+ technicians.",
+        "Designed a Nest.js and PostgreSQL backend for scheduling, invoicing and inventory.",
+        "Built a Flutter companion app for customers to book and track appointments.",
+        "Deployed services on AWS EC2 with Docker and GitHub Actions CI/CD, and added Jest test suites."
+      ]
+    },
+    {
+      "title": "Freelance Web Developer",
+      "company": "Upwork",
+      "workMode": "Remote",
+      "location": "Austin, TX, United States",
+      "startDate": "Jun 2023",
+      "endDate": "Present",
+      "bullets": [
+        "Delivered client projects end to end, from requirements to deployment, in 2-week Agile sprints.",
+        "Built a Laravel and Vue.js booking platform for a chain of 3 clinics.",
+        "Built a Django REST API and Angular dashboard for an e-commerce analytics client."
+      ]
+    },
+    {
+      "title": "Software Engineering Intern",
+      "company": "Example Labs",
+      "workMode": "On-Site",
+      "location": "Austin, TX, United States",
+      "startDate": "Jan 2023",
+      "endDate": "May 2023",
+      "bullets": [
+        "Built internal tools with ASP.NET MVC and React, backed by MySQL.",
+        "Wrote Jenkins pipelines to build and deploy services to Linux servers."
+      ]
+    },
+    {
+      "title": "IT Support Technician",
+      "company": "City College",
+      "workMode": "On-Site",
+      "location": "Austin, TX, United States",
+      "startDate": "Sep 2021",
+      "endDate": "Dec 2022",
+      "bullets": ["Supported 300+ staff and students, resolving hardware, network and account issues."]
+    }
+  ],
+  "technicalSkills": [
+    { "category": "Languages", "items": ["TypeScript", "JavaScript", "PHP", "Python", "C#", "SQL"] },
+    { "category": "Frontend", "items": ["React.js", "Next.js", "Angular", "Vue.js", "Tailwind CSS"] },
+    { "category": "Mobile", "items": ["React Native", "Expo", "Flutter"] },
+    { "category": "Backend", "items": ["Node.js", "Nest.js", "Express", "Laravel", "Django", "ASP.NET", "REST APIs"] },
+    { "category": "Databases", "items": ["PostgreSQL", "MySQL", "MongoDB", "Prisma"] },
+    { "category": "Cloud & DevOps", "items": ["AWS (EC2)", "Docker", "Jenkins", "GitHub Actions", "Git", "Linux"] },
+    { "category": "Testing & Practices", "items": ["Jest", "Agile/Scrum"] }
+  ],
+  "education": [
+    {
+      "institution": "State University",
+      "faculty": "College of Engineering",
+      "degree": "Bachelor of Science in Computer Science",
+      "startDate": "Sep 2017",
+      "endDate": "Jun 2021",
+      "details": []
+    }
+  ]
+}

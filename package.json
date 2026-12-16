@@ -1,0 +1,27 @@
+{
+  "name": "resume-tailor",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "tailor": "tsx src/app/tailor.ts",
+    "typecheck": "tsc",
+    "test": "tsx --test \"src/test/**/*.test.ts\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0",
+    "@google/genai": "^3.9.0",
+    "openai": "^7.72.0"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "protobufjs@7.6.6": true
+  }
+}
