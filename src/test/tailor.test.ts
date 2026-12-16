@@ -5,9 +5,8 @@ import path from "node:path";
 import { after, describe, test } from "node:test";
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
-import { type Config, ROOT, loadConfig } from "@/app/config";
+import { ROOT, loadConfig } from "@/app/config";
 import { compilePdf } from "@/app/latex";
-import type { CoverLetter, Review } from "@/app/llm";
 import {
   escapeLatex,
   fillTemplate,
@@ -16,8 +15,6 @@ import {
   renderResume,
 } from "@/app/render";
 import {
-  type ResumeData,
-  type Tailored,
   loadResumeData,
   mergeTailored,
   structureProblems,
@@ -25,7 +22,6 @@ import {
   verbatimShare,
 } from "@/app/resume";
 import {
-  type SessionFactory,
   companyFolder,
   findDates,
   missingKeywords,
@@ -35,12 +31,20 @@ import {
 import { availableProviders } from "@/providers";
 import { anthropicProvider } from "@/providers/anthropic";
 import { openaiProvider } from "@/providers/openai";
+import type {
+  Config,
+  CoverLetter,
+  ResumeData,
+  Review,
+  SessionFactory,
+  Tailored,
+} from "@/types/types";
 
 const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), "resume-tailor-test-"));
 after(() => fs.rmSync(tmpRoot, { recursive: true, force: true }));
 
 const INPUT = path.join(ROOT, "input");
-// The committed example, so the tests don't depend on (or reveal) anyone's personal resume.json.
+// The committed example, so the tests don't depend on (or reveal) anyone's personal resume.json
 const DATA = loadResumeData(path.join(INPUT, "resume.example.json"));
 const RESUME_TEMPLATE = fs.readFileSync(path.join(INPUT, "resume.tex"), "utf8");
 const LETTER_TEMPLATE = fs.readFileSync(
@@ -130,7 +134,7 @@ function tailoredReply(over: Partial<Tailored> = {}): Tailored {
     job_title: "Software Engineer",
     fit: "Yes",
     reasoning: "Strong match.",
-    headline: "Software Engineer | TypeScript & Node.js",
+    headline: "Software Engineer",
     summary: "Engineer focused on TypeScript services.",
     experience: DATA.experience.map((r) => ({
       bullets: r.bullets.map((b) => b.replace(/\s+\S+$/, "")),
@@ -263,6 +267,10 @@ describe("resume data", () => {
     });
     const problems = structureProblems(DATA, invented).join();
     assert.match(problems, /not in the original skills list.*Kubernetes/);
+    for (const bad of ["Junior ReactJS Developer", "React Developer | React.js, Git", "Frontend Developer - React, Redux", "React.js and JavaScript Frontend Web Developer"])
+      assert.match(structureProblems(DATA, tailoredReply({ headline: bad })).join(), /general job title/, bad);
+    for (const ok of ["React.js Developer", "Full Stack Engineer", "Software Engineer"])
+      assert.deepEqual(structureProblems(DATA, tailoredReply({ headline: ok })), [], ok);
     assert.doesNotMatch(
       problems,
       /NestJS/,

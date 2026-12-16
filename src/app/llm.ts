@@ -1,37 +1,13 @@
-import type { Config } from "@/app/config";
-import type { ResumeData, Tailored } from "@/app/resume";
-import type { Conversation, JsonSchema, Provider } from "@/providers";
-
-export type { Tailored } from "@/app/resume";
-
-/** One cover letter version, as plain text (the app escapes and typesets it). */
-export interface CoverLetter {
-  /** Recipient block, one line per entry, e.g. ["Hiring Team", "Aspire"]. */
-  recipient: string[];
-  greeting: string;
-  paragraphs: string[];
-  closing: string;
-}
-
-/** An independent check of how well a tailored resume matches the posting. */
-export interface Review {
-  requirements: {
-    requirement: string;
-    /**
-     * covered: the tailored resume shows it.
-     * missing: the original resume supports it, but the tailored one doesn't show it.
-     * gap: the candidate's resume doesn't support it at all (a real gap, not fixable).
-     */
-    status: "covered" | "missing" | "gap";
-    note: string;
-  }[];
-  /** Skill / technology terms from the posting that the original resume supports. */
-  keywords: string[];
-  /** Claims in the tailored resume that the original resume does not support. */
-  unsupported_claims: string[];
-  /** Items in the tailored skills list that are unrelated to the job. */
-  irrelevant_skills: string[];
-}
+import type {
+  Config,
+  Conversation,
+  CoverLetter,
+  JsonSchema,
+  Provider,
+  ResumeData,
+  Review,
+  Tailored,
+} from "@/types/types";
 
 const str = (description?: string) => ({
   type: "string",
@@ -49,7 +25,7 @@ const RESUME_SCHEMA = obj({
   job_title: str("Job title, or empty string if not stated."),
   fit: { type: "string", enum: ["Yes", "Maybe", "No"] },
   reasoning: str("One or two sentences on how well the candidate fits."),
-  headline: str("The one-line headline under the name, tailored to the role."),
+  headline: str('A plain job title for the role, e.g. "React.js Developer" or "Backend Engineer". No seniority, no tech list, no separators.'),
   summary: str("The professional summary, tailored to the role. Plain text."),
   experience: {
     type: "array",
@@ -125,7 +101,7 @@ const WRITER_SYSTEM = `You are an expert technical resume and cover letter write
 const RESUME_RULES = `Tailor this resume to the job. The resume data is the candidate's full repository: every role lists ALL the projects and work done there, and the skills list holds EVERY technology the candidate has worked with. That is far more than fits on one page, so you select from it. You return only the parts that change: the headline, the summary, the bullets of every role, and the skills. Names, contact details, employers, titles, dates and education are kept from the original automatically.
 
 Tailor actively:
-- Rewrite the headline under the name to match the target role and its core stack.
+- The headline under the name is just a general job title that fits the posting, in 2-4 words: e.g. "React.js Developer", "Flutter Developer", "Backend Engineer", "Full Stack Engineer". No seniority level (Junior, Senior, Lead), no list of technologies, no "|" or other separators.
 - Rewrite the summary (2-3 sentences, about 40-60 words) around what this job needs, using only facts from the resume.
 - Rewrite each bullet you keep so it leads with what this job cares about: the job-relevant technology, responsibility or outcome first, in the job's own terminology where it truthfully applies. Do not copy bullets verbatim unless one is already ideal for this job.
 - Every requirement in the posting that the candidate's experience supports must be visible in the resume.
@@ -151,10 +127,6 @@ const REVIEWER_SYSTEM = `You are a strict technical recruiter checking whether a
 const list = (rules: string[]) =>
   rules.length ? `\n\nAlso:\n${rules.map((r) => `- ${r}`).join("\n")}` : "";
 
-/**
- * The writing conversation: the resume and its fix-up turns, then the cover
- * letter and its fix-ups, all on one thread so the letter builds on the resume.
- */
 export class TailorSession {
   private readonly chat: Conversation;
   private readonly cfg: Config;
@@ -174,7 +146,6 @@ export class TailorSession {
 <original_resume format="json">\n${JSON.stringify(resume, null, 2)}\n</original_resume>`;
   }
 
-  /** Asks for a (new) resume version. Pass feedback to report a problem with the previous one. */
   async resume(feedback?: string): Promise<Tailored> {
     const rules = [
       ...(this.cfg.onePage ? ["The result must fit on ONE page."] : []),
@@ -188,7 +159,6 @@ export class TailorSession {
     return this.chat.ask<Tailored>(input, "tailored_resume", RESUME_SCHEMA);
   }
 
-  /** Asks for a (new) cover letter. Pass feedback to report a problem with the previous one. */
   async coverLetter(feedback?: string): Promise<CoverLetter> {
     const input =
       feedback ??
@@ -201,7 +171,7 @@ export class TailorSession {
   }
 }
 
-/** Reviews a tailored resume in a fresh conversation, so the writer doesn't grade its own work. */
+// Reviews a tailored resume in a fresh conversation, so the writer doesn't grade its own work
 export async function reviewResume(
   provider: Provider,
   job: string,

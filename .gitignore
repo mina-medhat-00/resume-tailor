@@ -1,5 +1,4 @@
 node_modules/
 .env
-input/config.json
 input/resume.json
 output/

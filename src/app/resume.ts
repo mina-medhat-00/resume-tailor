@@ -1,83 +1,19 @@
-/**
- * The candidate's resume as data (input/resume.json), and how a tailored
- * version is merged back into it.
- *
- * The model only rewrites what tailoring should touch: the headline, the
- * summary, each role's bullets and the skills. Names, contact details,
- * employers, titles, dates and education always come from the file, so they
- * can't drift.
- */
 import fs from "node:fs";
 import path from "node:path";
-
-export interface Link {
-  label: string;
-  url: string;
-}
-
-export interface Experience {
-  title: string;
-  company: string;
-  /** e.g. "Remote", "On-Site", "Hybrid"; may be empty. */
-  workMode: string;
-  location: string;
-  startDate: string;
-  /** e.g. "Present". */
-  endDate: string;
-  bullets: string[];
-}
-
-export interface SkillGroup {
-  category: string;
-  items: string[];
-}
-
-export interface Education {
-  institution: string;
-  /** e.g. "Faculty of Engineering"; may be empty. */
-  faculty: string;
-  degree: string;
-  startDate: string;
-  endDate: string;
-  /** Extra bullets under the degree (GPA, honors, coursework); may be empty. */
-  details: string[];
-}
-
-export interface ResumeData {
-  name: string;
-  headline: string;
-  contact: { phone: string; email: string; links: Link[] };
-  address: string;
-  summary: string;
-  experience: Experience[];
-  technicalSkills: SkillGroup[];
-  education: Education[];
-}
-
-/** What the model returns when tailoring: only the parts it may change, plus job metadata. */
-export interface Tailored {
-  company: string;
-  job_title: string;
-  fit: "Yes" | "Maybe" | "No";
-  reasoning: string;
-  headline: string;
-  summary: string;
-  /** One entry per role in resume.json, same order. */
-  experience: { bullets: string[] }[];
-  technicalSkills: SkillGroup[];
-}
+import type { ResumeData, Tailored } from "@/types/types";
 
 const isStr = (v: unknown): v is string => typeof v === "string";
 const isStrArray = (v: unknown): v is string[] =>
   Array.isArray(v) && v.every(isStr);
 
-/** Loads and validates resume.json, with errors that name the bad field. */
 export function loadResumeData(file: string): ResumeData {
   if (!fs.existsSync(file)) {
     const example = path.join(path.dirname(file), "resume.example.json");
     throw new Error(
       `Resume data not found: ${file}` +
-        (fs.existsSync(example) ? `\nCopy ${example} to ${file} and fill in your own details.` : ""),
+        (fs.existsSync(example)
+          ? `\nCopy ${example} to ${file} and fill in your own details.`
+          : ""),
     );
   }
   let data: unknown;
@@ -144,7 +80,6 @@ export function validateResumeData(data: unknown): string[] {
   return errors;
 }
 
-/** The tailored resume: the original facts with the model's rewrites applied. */
 export function mergeTailored(original: ResumeData, t: Tailored): ResumeData {
   return {
     ...original,
@@ -165,13 +100,17 @@ export function mergeTailored(original: ResumeData, t: Tailored): ResumeData {
   };
 }
 
-/** Lowercase letters and digits only, so "NestJS", "Nest.js" and "nest js" compare equal. */
 export const squash = (s: string) =>
   s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 
-/** Structural problems with a tailored version, as feedback for the model (empty if none). */
 export function structureProblems(original: ResumeData, t: Tailored): string[] {
   const problems: string[] = [];
+  const headline = t.headline.trim();
+  if (/[|,;/·•]|\s[-–—]\s/.test(headline) || headline.split(/\s+/).length > 4 || /\b(junior|senior|lead|principal|staff|intern|mid-level)\b/i.test(headline)) {
+    problems.push(
+      `The headline "${headline}" should be just a general job title for this posting in 2-4 words, e.g. "React.js Developer": no seniority level, no list of technologies, no separators.`,
+    );
+  }
   if (t.experience.length !== original.experience.length) {
     problems.push(
       `"experience" must have exactly ${original.experience.length} entries, one per role in the same order as the original; it had ${t.experience.length}.`,
@@ -199,7 +138,6 @@ export function structureProblems(original: ResumeData, t: Tailored): string[] {
   return problems;
 }
 
-/** Share (0-1) of the tailored bullets that are copied verbatim from the original. */
 export function verbatimShare(
   original: ResumeData,
   tailored: ResumeData,
@@ -215,7 +153,6 @@ export function verbatimShare(
     : 0;
 }
 
-/** All the resume's text in one string, for keyword checks. */
 export function resumeText(r: ResumeData): string {
   return [
     r.headline,

@@ -1,11 +1,5 @@
-import type { CoverLetter } from "@/app/llm";
-import type { ResumeData } from "@/app/resume";
+import type { CoverLetter, ResumeData } from "@/types/types";
 
-/**
- * Replaces typographic Unicode (curly quotes, dashes, ellipsis, nbsp) with LaTeX
- * ASCII equivalents. XeTeX-based engines such as tectonic otherwise drop them
- * silently when the template's font has no glyph ("Aspire’s" -> "Aspires").
- */
 export function normalizeTypography(text: string): string {
   const map: Record<string, string> = {
     "\u2018": "`",
@@ -45,11 +39,6 @@ export function escapeUrl(url: string): string {
   return url.replace(/[%#]/g, (c) => `\\${c}`);
 }
 
-/**
- * Fills a template: replaces {{KEY}} placeholders, and drops each block between
- * "%% BEGIN KEY" and "%% END KEY" lines whose value is empty (keeping the
- * block's content otherwise). Unknown placeholders are left as they are.
- */
 export function fillTemplate(
   template: string,
   values: Record<string, string>,

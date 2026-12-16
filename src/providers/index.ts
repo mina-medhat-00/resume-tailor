@@ -1,29 +1,24 @@
-import type { Config } from "@/app/config";
 import { anthropicProvider } from "@/providers/anthropic";
 import { geminiProvider } from "@/providers/gemini";
 import { openaiProvider } from "@/providers/openai";
-import {
-  KEY_VARS,
-  type Provider,
-  type ProviderName,
-  apiKey,
-} from "@/providers/types";
+import type { Config, Provider, ProviderName } from "@/types/types";
 
-export type {
-  Conversation,
-  Effort,
-  JsonSchema,
-  Provider,
-  ProviderName,
-} from "@/providers/types";
+export const KEY_VARS: Record<ProviderName, string[]> = {
+  anthropic: ["ANTHROPIC_API_KEY"],
+  openai: ["OPENAI_API_KEY"],
+  gemini: ["GEMINI_API_KEY", "GOOGLE_API_KEY"],
+};
 
-/** Order tried when provider is "auto". */
+export function apiKey(name: ProviderName): string | undefined {
+  for (const v of KEY_VARS[name]) {
+    const value = process.env[v]?.trim();
+    if (value) return value;
+  }
+  return undefined;
+}
+
 export const PROVIDER_ORDER: ProviderName[] = ["anthropic", "openai", "gemini"];
 
-/**
- * The providers to use, in order: the one named in the config, or with "auto"
- * every provider whose API key is set, in PROVIDER_ORDER.
- */
 export function availableProviders(cfg: Config): Provider[] {
   const names = cfg.provider === "auto" ? PROVIDER_ORDER : [cfg.provider];
   const providers: Provider[] = [];

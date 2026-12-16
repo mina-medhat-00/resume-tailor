@@ -1,7 +1,6 @@
 import { ApiError, type Chat, FinishReason, GoogleGenAI } from "@google/genai";
-import type { Conversation, JsonSchema, Provider } from "@/providers/types";
+import type { Conversation, JsonSchema, Provider } from "@/types/types";
 
-/** The SDK's chat session keeps the history; each turn asks for JSON matching the schema. */
 class GeminiConversation implements Conversation {
   private readonly chat: Chat;
 

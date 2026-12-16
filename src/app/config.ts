@@ -1,38 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Effort, ProviderName } from "@/providers/types";
+import type { Config } from "@/types/types";
 
-// Project root: the folder holding package.json and .env (two levels above src/app/)
 export const ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../..",
 );
 
-// Optional settings file; every key has a default. Paths inside it are relative to the project root
-export const CONFIG_PATH = path.join(ROOT, "input/config.json");
-
-export interface Config {
-  name: string;
-  provider: "auto" | ProviderName;
-  models: Record<ProviderName, string>;
-  effort: Effort;
-  templateFolder: string;
-  resumeData: string;
-  resumeTemplate: string;
-  jobDescriptionFile: string;
-  outputFolder: string;
-  onePage: boolean;
-  maxAttempts: number;
-  instructions: string[];
-  maxVerbatimShare: number;
-  coverLetter: boolean;
-  coverLetterTemplate: string;
-  coverLetterInstructions: string[];
-}
-
 const DEFAULTS: Config = {
-  name: "",
   provider: "auto",
   models: {
     anthropic: "claude-opus-5-5",
@@ -60,14 +36,7 @@ export function fromRoot(p: string): string {
 }
 
 export function loadConfig(): Config {
-  const user = fs.existsSync(CONFIG_PATH)
-    ? (JSON.parse(fs.readFileSync(CONFIG_PATH, "utf8")) as Partial<Config>)
-    : {};
-  return {
-    ...DEFAULTS,
-    ...user,
-    models: { ...DEFAULTS.models, ...user.models },
-  };
+  return { ...DEFAULTS, models: { ...DEFAULTS.models } };
 }
 
 // Loads .env into process.env (existing variables win)

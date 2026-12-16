@@ -18,7 +18,7 @@ function which(cmd: string): string | null {
       fs.accessSync(full, fs.constants.X_OK);
       return full;
     } catch {
-      // not in this PATH entry; keep looking
+      // accessSync throws when the file isn't here or isn't executable; try the next PATH entry
     }
   }
   return null;
@@ -101,7 +101,6 @@ export function compilePdf(
   const written = [...log.matchAll(/Output written on .*?\((\d+) pages?/g)].at(
     -1,
   );
-  // Characters the font has no glyph for, which the engine silently drops.
   const missing = [
     ...new Set(
       [...log.matchAll(/Missing character: There is no (\S+)/g)].map(

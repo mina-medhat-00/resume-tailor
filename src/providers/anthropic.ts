@@ -5,7 +5,7 @@ import type {
   Effort,
   JsonSchema,
   Provider,
-} from "@/providers/types";
+} from "@/types/types";
 
 class AnthropicConversation implements Conversation {
   private readonly messages: BetaMessageParam[] = [];

@@ -1,12 +1,6 @@
 import OpenAI from "openai";
-import type {
-  Conversation,
-  Effort,
-  JsonSchema,
-  Provider,
-} from "@/providers/types";
+import type { Conversation, Effort, JsonSchema, Provider } from "@/types/types";
 
-/** Follow-up turns chain on previous_response_id, so earlier turns aren't re-sent. */
 class OpenAIConversation implements Conversation {
   private previousId: string | undefined;
 

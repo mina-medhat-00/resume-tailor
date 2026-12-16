@@ -1,39 +1,10 @@
-/**
- * Tailors the resume in input/resume.json to a job description, renders it with
- * the input/resume.tex template, and writes a matching cover letter.
- *
- *   npm run tailor                     # reads input/job_description.md
- *   npm run tailor -- path/to/job.txt  # or any file
- *   cat job.txt | npm run tailor -- -  # or stdin
- *
- * Order:
- *   1. Pick the model: whichever of ANTHROPIC_API_KEY, OPENAI_API_KEY,
- *      GEMINI_API_KEY is set (tried in that order; a rejected or out-of-credit
- *      key falls through to the next one).
- *   2. Tailor the resume, then check it fits the posting: a separate reviewer
- *      conversation lists the posting's requirements and flags any the
- *      candidate has but the resume doesn't show, plus any unsupported claims.
- *      Problems go back to the writer; so do overflow past one page, bullets
- *      copied unchanged, skills not in the original list, and a wrong number
- *      of roles.
- *   3. Write the cover letter (no dates), in the same writing conversation.
- *   4. Save output/<company>/resume.pdf and cover-letter.pdf.
- */
-
 import fs from "node:fs";
 import path from "node:path";
-import { type Config, ROOT, fromRoot, loadConfig, loadEnv } from "@/app/config";
+import { ROOT, fromRoot, loadConfig, loadEnv } from "@/app/config";
 import { LatexError, compilePdf } from "@/app/latex";
-import {
-  type CoverLetter,
-  type Review,
-  TailorSession,
-  type Tailored,
-  reviewResume,
-} from "@/app/llm";
+import { TailorSession, reviewResume } from "@/app/llm";
 import { renderCoverLetter, renderResume } from "@/app/render";
 import {
-  type ResumeData,
   loadResumeData,
   mergeTailored,
   resumeText,
@@ -41,21 +12,16 @@ import {
   structureProblems,
   verbatimShare,
 } from "@/app/resume";
-import { type Provider, availableProviders } from "@/providers";
-
-type Log = (msg: string) => void;
-
-/** Everything the pipeline asks a model for. Built from a Provider; tests pass a stand-in. */
-export interface Session {
-  resume(feedback?: string): Promise<Tailored>;
-  coverLetter(feedback?: string): Promise<CoverLetter>;
-  review(tailored: ResumeData): Promise<Review>;
-}
-export type SessionFactory = (
-  cfg: Config,
-  job: string,
-  resume: ResumeData,
-) => Session;
+import { availableProviders } from "@/providers";
+import type {
+  Config,
+  Log,
+  Provider,
+  Review,
+  ResumeData,
+  SessionFactory,
+  TailorResult,
+} from "@/types/types";
 
 function providerSession(provider: Provider): SessionFactory {
   return (cfg, job, resume) => {
@@ -219,18 +185,6 @@ async function produce<T>(opts: {
   return { ...fallback, reply: kept };
 }
 
-export interface TailorResult {
-  /** output/<company>/ */
-  folder: string;
-  resume: string;
-  coverLetter?: string;
-  /** The final LaTeX sources and tailored resume data, in output/.build/ until the next run. */
-  sources: { resume: string; data: string; coverLetter?: string };
-  /** The job-fit review of the final resume. */
-  review?: Review;
-}
-
-/** Steps 2-4 with one model. */
 async function run(
   job: string,
   cfg: Config,
@@ -335,10 +289,6 @@ async function run(
   return result;
 }
 
-/**
- * Runs the whole flow. Without makeSession, step 1 picks the provider from the
- * API keys that are set; tests pass makeSession to skip it.
- */
 export async function tailor(
   job: string,
   cfg: Config = loadConfig(),
@@ -349,7 +299,6 @@ export async function tailor(
 
   const dataFile = path.join(fromRoot(cfg.templateFolder), cfg.resumeData);
   const data = loadResumeData(dataFile);
-  if (cfg.name) data.name = cfg.name;
   const inputs = {
     data,
     resumeTemplate: readInput(cfg, cfg.resumeTemplate, "Resume template"),

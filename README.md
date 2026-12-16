@@ -22,7 +22,7 @@ You also need a LaTeX engine: `tectonic` (a single binary, no root needed), or T
 
 ## How it works
 
-1. **Pick the model.** With `"provider": "auto"` it uses whichever key in `.env` is set, trying `ANTHROPIC_API_KEY`, then `OPENAI_API_KEY`, then `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). If a key is rejected or out of credits, it moves on to the next one.
+1. **Pick the model.** It uses whichever key in `.env` is set, trying `ANTHROPIC_API_KEY`, then `OPENAI_API_KEY`, then `GEMINI_API_KEY` (or `GOOGLE_API_KEY`). If a key is rejected or out of credits, it moves on to the next one.
 2. **Tailor the resume and check that it fits the job.** The model rewrites only the headline, summary, each role's bullets and the skills list (picking from your own skills). Name, contact, employers, titles, dates and education always come from `resume.json` unchanged. The app escapes the text and fills `input/resume.tex`. Then a separate reviewer conversation compares the result with the posting and your original resume.
 3. **Write the cover letter**, in the same conversation, so it builds on the tailored resume. It contains no dates, and a check sends it back if one slips in. The model writes plain text; the app escapes it and fills `input/cover-letter.tex`, which reuses the resume's header. Restyle that template freely; keep its double-brace placeholders.
 4. **Save** `output/<company>/resume.pdf` and `cover-letter.pdf`.
@@ -89,20 +89,8 @@ A missing or mistyped field stops the run with a message naming it.
 - `\resumeEntry{left}{dates}`, the `resumeBullets` list, `\resumeEntryGap` and `\resumeSkill{category}{items}`
 - Change those, fonts or margins freely.
 
-## input/config.json (optional)
+## Settings
 
-Settings that override the defaults in `src/app/config.ts`. Leave out any key you don't need, or skip the file entirely. For example:
-
-```json
-{
-  "provider": "openai",
-  "effort": "high",
-  "maxAttempts": 4,
-  "instructions": ["Always mention I'm open to relocation"],
-  "coverLetterInstructions": ["Mention I can start in January"]
-}
-```
-
-Other keys: `name` (overrides `resume.json`), `models`, `onePage`, `coverLetter`, `maxVerbatimShare`, `templateFolder`, `jobDescriptionFile`, `outputFolder`.
+Settings such as the model per provider, reasoning effort, attempts and the one-page limit are defaults in `src/app/config.ts`; change them there.
 
 `npm test` runs the tests (no API key needed); `npm run typecheck` type-checks the source.
